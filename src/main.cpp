@@ -3,6 +3,7 @@
 #include <cstring>
 
 namespace {
+// CANトランシーバ接続ピン
 constexpr gpio_num_t CAN_TX = GPIO_NUM_16;
 constexpr gpio_num_t CAN_RX = GPIO_NUM_4;
 constexpr uint16_t MOTOR_CAN_ID = 0x001;
@@ -15,7 +16,9 @@ constexpr uint8_t MOSFET_POWER_PIN = 27;
 constexpr uint32_t CTRL_MODE_REGISTER = 0x0A;
 constexpr uint32_t CTRL_MODE_VELOCITY = 3;
 constexpr uint16_t CONFIG_WRITE_ID = 0x7FF;
+// 速度モード指令フレームIDは 0x200 + CAN_ID
 constexpr uint16_t SPEED_CMD_BASE_ID = 0x200;
+// マニュアル既定のフィードバックID (MST_ID)
 constexpr uint16_t FEEDBACK_ID_DEFAULT = 0x000;
 
 constexpr float SPEED_POSITIVE = 6.283f; // rad/s
@@ -25,6 +28,7 @@ constexpr uint32_t PHASE_STOP_MS = 2000;
 constexpr uint32_t SPEED_SEND_INTERVAL_MS = 50;
 
 enum class SequencePhase {
+    // +速度 -> 停止 -> -速度 -> 停止 をループ
     MovePositive,
     StopAfterPositive,
     MoveNegative,
@@ -47,6 +51,7 @@ bool send_can_standard_8bytes(uint16_t id, const uint8_t data[8]) {
 }
 
 bool send_special_motor_command(uint8_t command) {
+    // DM系で使われる特殊コマンド形式 (0xFC:Enable / 0xFD:Disable / 0xFE:Zero)
     uint8_t data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, command};
     const bool ok = send_can_standard_8bytes(MOTOR_CAN_ID, data);
     Serial.printf("[DM-S3519] special cmd=0x%02X id=0x%03X (%s)\n", command, MOTOR_CAN_ID, ok ? "OK" : "FAIL");
@@ -64,6 +69,8 @@ bool send_can_standard_4bytes(uint16_t id, const uint8_t data[4]) {
 }
 
 void write_ctrl_mode_velocity() {
+    // CAN設定コマンド:
+    // ID=0x7FF, D2=0x55(write), D3=RID(0x0A), D4..D7=3(velocity mode)
     uint8_t data[8] = {};
     data[0] = static_cast<uint8_t>(MOTOR_CAN_ID & 0xFF);
     data[1] = static_cast<uint8_t>((MOTOR_CAN_ID >> 8) & 0xFF);
@@ -79,6 +86,7 @@ void write_ctrl_mode_velocity() {
 }
 
 void send_velocity(float v_des_rad_s) {
+    // 速度モードでは payload は float(4byte, little-endian)
     uint8_t payload[4] = {};
     std::memcpy(payload, &v_des_rad_s, sizeof(float));
     const uint16_t id = SPEED_CMD_BASE_ID + MOTOR_CAN_ID;
@@ -96,6 +104,8 @@ void poll_feedback() {
     }
     if (rx.identifier == FEEDBACK_ID_DEFAULT && rx.data_length_code >= 1) {
         const uint8_t d0 = rx.data[0];
+        // d0下位4bit=ID, 上位4bit=状態/エラー
+        // 例: 0=Disabled, 1=Enabled (マニュアル記載)
         const uint8_t id_low = d0 & 0x0F;
         const uint8_t err_high = (d0 >> 4) & 0x0F;
         Serial.printf(
@@ -109,6 +119,7 @@ void poll_feedback() {
 }
 
 void update_phase(uint32_t now_ms) {
+    // 非ブロッキングで相を進める。delay()で長時間止めない。
     const uint32_t elapsed = now_ms - phase_started_at_ms;
     switch (phase) {
         case SequencePhase::MovePositive:
@@ -153,6 +164,7 @@ float target_speed_for_phase() {
 }
 
 bool init_twai() {
+    // DM-S3519 既定の 1Mbps で起動
     const twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT(CAN_TX, CAN_RX, TWAI_MODE_NORMAL);
     const twai_timing_config_t t_config = TWAI_TIMING_CONFIG_1MBITS();
     const twai_filter_config_t f_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
@@ -181,6 +193,7 @@ void setup() {
         return;
     }
 
+    // モータ側の起動直後を避けるため少し待ってからモード設定
     delay(200);
     write_ctrl_mode_velocity();
     delay(50);
@@ -197,6 +210,7 @@ void loop() {
     const uint32_t now_ms = millis();
     update_phase(now_ms);
 
+    // 速度指令は一定周期で送り続ける
     if ((now_ms - last_speed_send_at_ms) >= SPEED_SEND_INTERVAL_MS) {
         last_speed_send_at_ms = now_ms;
         send_velocity(target_speed_for_phase());
