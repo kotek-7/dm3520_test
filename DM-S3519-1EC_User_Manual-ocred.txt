@@ -1,0 +1,1048 @@
+ DAMIAO| Damiao Technology
+DM-S3519-1EC Geared Motor (including DM3520-1EC Driver)
+
+ User Manual V1.1 2024.11.18
+
+
+
+
+           ARDRHE | DAMIA0
+           DM-S3519-1EC
+           G : DC 24y
+
+
+
+
+                                                                                                      DM3520 - 1EC
+
+
+
+
+                      Date                   Version                                                              Changes
+                  2024.11.06                Vio                                            First Edition Created
+                  2024.11 18                Vi1                                            "Added Characteristic Curve
+
+
+ Disclaimer
+Thank you for purchasing the DAMIAO DM-S3519-1EC motor (hereinafter referred to as "motor") / DM3520-1EC driver
+(hereinafter referred to as "driver") from Damiao Technology. Before using this product, please read and follow this
+document and all safety guidelines provided by Damiao Technology carefully. Failure to do so may cause harm to you and
+those around you, and damage this product or other surrounding items. By using this product, you are deemed to have
+carefully read this document and understood, acknowledged, and accepted all terms and contents of this document and all
+related documents for this product. You promise to use this product only for legitimate purposes. You promise to take full
+responsibility for the use of this product and any potential consequences. Damiao Technology is not responsible for any
+damage, injury, or legal liability caused by the direct or indirect use of this product.
+DAMIAO is a trademark of Shenzhen Damiao Technology Co., Ltd. Product names, brands, etc., appearing in this
+document are trademarks of their respective companies. This product and manual are copyrighted by Shenzhen Damiao
+Technology Co., Ltd. No reproduction or reprinting in any form is permitted without authorization. Shenzhen Damiao
+Technology Co., Ltd. reserves the right of final interpretation for this document and all related documents for this product.
+Updates are subject to change without prior notice.
+
+
+ Precautions
+1. Please strictly use the driver within the specified operating environment and the maximum allowable winding
+temperature range; otherwise, it will cause permanent and irreversible damage to the product.
+
+2. Avoid conductive debris entering the driver, as this may cause abnormal operation of the driver.
+3. Before use, please check if all components are intact. If any components are missing, aged, or damaged, please stop using
+the product.
+ 4. Ensure correct and secure wiring and connection to the motor.
+5. Do not touch the driver during use to avoid accidents. When the driver outputs high current, it may heat up. Please be
+careful to avoid burns.
+
+ 6. Users should not disassemble the driver without authorization to avoid damaging it.
+
+
+ Product Features
+1. The driver features an intelligent design, allowing for plug-and-play functionality when replacing motors, without the
+need for recalibration or parameter adjustment.
+ 2. Supports firmware upgrades.
+ 3. Visual parameter adjustment via PC software, enabling use with simple configuration.
+4. Supports CAN FD functionality, with a maximum baud rate of up to 5 Mbps.
+5. Motor speed, position, torgue, motor temperature, and other information can be fed back via the CAN bus.
+ 6. Features dual temperature protection.
+ 7. Low speed, high torgue.
+ 8. Flexible switching between multiple control modes.
+
+ Item List
+Category                            Checklist                                               Legond
+
+
+
+                                   1. Driver 1 2. Geared Motor x1 3. XT30 Power Cable
+                                   (dual-ended, 200 mm) x 1 4. 3 Pin Serial Cable (no
+Motor Set
+                                   planar, 300 mm) 1 5. 2 Pin CAN Cable (non-planar,
+                                   300 mm) x11 6. 4 Pin Encoder Cable (non-planar, 250
+                                   mm) x17.3 Pin Motor Phase Cable (non-planar, 200
+                                   mm) x1
+
+
+
+
+                                                                                                     AR | DAM
+                                                                                                            Ap
+                                                                                                     pM-S3519-1EC
+                                                                                                     gierbFE : DC 24y
+Single Motor                        1. Geared Motor x1.
+
+
+
+
+                                   1. Driver x1 2.XT30 Power Cable (double-ended, 200
+                                   mm) x1 3. 3-Pin Serial Cable (different sides, 300 mm)
+Single Driver                          4. 2-Pin CAN Cable (different sides, 300 mm)
+                                   4-Pin Encoder Cable (different side, 250 mm) x 1 6. 3-
+                                   Pin Motor Phase Cable (different sides, 200 mm) x1
+
+
+
+
+Interface and Wiring Description
+ Specific Name - Number                   Interface Markings                        Description
+
+
+                                                                                   Connect the power supply via the XT30-F plug power
+  Power Connection Interface                                                       cable. The rated voltage is 24 V, which powers the
+                                                                                   motor.
+
+
+ Serial Port                              GND RX TX                                 Used for serial port debugging, parameter adjustment,
+                                                                                   and other functions
+
+
+
+
+ CAN Interface                                                                      Used to control the driver
+
+
+
+
+  Encoder Interface                                                                Used to connect the DM-Sg51 EEC motor, using the
+                                                                                   accompanying 4-pin twisted p: cable.
+
+
+
+
+ TThree-Phase Wire Interface                                                        Used for connecting the motor's three-phase wires
+                                                                                   with the accompanying cable
+
+
+
+
+ Geared Motor & Driver Dimensions and Installation
+Please refer to the driver mounting hole dimensions and positions to install the driver onto the corresponding eguipment.
+                                                 M3                  ee
+                                                ﬁ\‘;                 r
+
+                                                                     e
+                                               —
+                                                        10    —
+
+
+                                                                          '               |
+                                                                 —                        [
+
+
+
+
+                                               —_
+                                                             25.30            64.20
+
+
+                                                      —
+                                                                      91.50           —
+
+
+
+DM-S3519-2EC Geared Motor Dimension Drawing
+              32
+              18                                12                               -    4*R3.5
+                                              a M
+                                        62
+
+
+
+
+       —q—:x 4xR1.5
+                                         u            555
+   4R15
+DM3520-1EC Driver Dimension Drawing
+ Operating Modes
+
+ *MIT Mode
+MIT mode is designed to be compatible with the original MIT mode, allowing for seamless switching while flexibly setting
+the control range (P_MAX, V_MAX, T_MAX). The driver converts the received CAN data into control variables for
+calculation to obtain a torgue value, which is then used as the current setpoint for the current loop. The current loop
+ultimately reaches the given torgue current according to its regulation rules. The control block diagram is as follows:
+
+                                                                          t_ff
+    p_des                         -                                   _                 T_ref                           igref
+
+
+                       Bm
+
+
+
+
+    -                                                                                                                   U
+                       d8
+
+Based on MIT mode, various control modes can be derived. For example, when Kp — 0,kd is not o, providing v_ des can
+achieve constant speed rotation; Kp — 0,kd — O , providing t_ff can achieve a given torgue output.
+Note: 1. After power-on, the motor position is fixed at 0.0 rad.
+2. When controlling the position, kd cannot be set to 0, otherwise it will cause motor oscillation or even loss of control.
+
+
+ Position Velocity Mode
+Position cascade mode adopts a three-loop series control. The position loop acts as the outermost loop, its output serving as
+the input for the velocity loop. The output of the velocity loop then serves as the input for the inner current loop, which
+controls the actual current output. The control schematic diagram is shown below:
+
+
+     p_des
+
+                                     -                        -                            -                       iqref
+                            =                                                    d0 m
+
+
+
+                                                                                                                  idref
+
+
+
+
+P des is the target position for control, and v_ des is used to limit the maximum absolute velocity value during motion.
+If the position cascade mode uses the control parameters recommended by the debugging assistant, it can achieve better
+control accuracy anda relatively smooth control process, but the response time is relatively long. In addition to v_des,
+other configurable parameters include acceleration/deceleration.
+
+  fixed. If additional oscillation occurs during the control process, the acceleration/deceleration can be increased.
+ Note:
+1. After power-on, the motor position is fixed at 0.0 rad.
+2, P- des and V- des units are rad and Tad/s respectively, and the data type is float.
+ Speed Mode
+'The speed mode allows the motor to operate stably at the set speed. The control block diagram is as follows:
+
+
+     v_des                                                                                           igref
+                                                                                                                           B
+
+                                     '         .
+
+
+
+                                                                                                    idref
+
+
+
+ Note:
+1. The unit of v_des is Têd/s , and the data type is float.
+
+ Control Protocol Description
+Control uses the CAN standard frame format, with a default baud rate of 1 Mbps. The baud rate can be changed to a
+different one using commands; refer to the section on baud rate modification for details. By function, it can be divided into
+reception frames and feedback frames. Reception frames are received control data used to implement command control of
+the motor; feedback frames are motor status data sent by the motor to the upper-level controller. The feedback behavior is
+inguiry-based: as long as the frame ID received by the driver matches the CAN ID set for the motor (the lower 8 bits are
+checked, the upper 3 bits are ignored), the driver sends the current status data to the bus. Depending on the different
+modes selected for the motor, the definition of the reception frame format and the frame ID vary, but the feedback frame
+format and data are the same across all modes.
+
+ Feedback Frame
+The feedback frame ID is set by the debugging assistant (Master ID), defaulting to o. It primarily provides feedback on the
+motor's position, speed, and torgue information. Its frame format is defined as:
+    Teedback
+    da              D0]            Dí1]           D2            Dy           Dí4         D5]           Di6]          DT]
+    MST_ID       ID| ERR < 4     POS [15:8]      POS [7:0]    VEL[11:4]   W“‘[aéj’]m“:   T[7:o]       T_MOS         T_Rotor
+
+
+ Where:
+ID represents the controller's ID, taking the lower 4 bits of CAN_ID
+ ERR represents the status, corresponding to the status type:
+
+ O - Disabled;
+ 1- Enabled;
+ 5 - Read sensor error;
+ 6 - Read motor parameter error;
+ 8 - Overpressure;
+ 9 - Undervoltage;
+ A - Overcurrent;
+  B - MOS over-temperature;
+ C - Motor coil over-temperature;
+ D - Communication loss;
+ E - Overload;
+  POS indicates motor position information*.
+ VEL indicates the motor's speed information*.
+ 'T indicates the motor's torgue information*.
+T_MOS indicates the average temperature of the upper MOS of the driver, unit *C
+T_Rotor indicates the average temperature of the motor's internal coils, unit *C
+Position, velocity, and torgue use a linear mapping to convert floating-point data into signed fixed-point data, with position
+using 16-bit data, and both velocity and torgue using 12-bit data.
+  *Note:
+1. After power-on, the motor position is fixed at 0.0 rad.
+2. The unit of position is rad (radians), and it represents the position of the output shaft, i.e., the position after reduction.
+All subseguent descriptions of position adhere to this definition and will not be reiterated.
+
+3. The unit of speed is rad/s (radians per second), and it represents the speed of the output shaft, i.e., the speed after
+reduction. All subseguent descriptions of speed adhere to this definition and will not be reiterated.
+
+4. The unit of torgue is Nm, and it represents the torgue of the output shaft, i.e., the torgue after reduction. The following
+descriptions of torgue all adhere to this definition and will not be reiterated.
+
+ Control Frame in MIT Mode
+  Control
+ Message                Dfo]           D]                 D[2]             D[3]               DI4]          D[5]              D[6]               Df7]
+ D                      p_des [15:8]   p_des [7:0]        v_des [11:4]    KV);[;']”3]3'"] |   Kp [7:0]      Kd [1:4]         ‘5‘21[13“:";] |     70
+
+
+Frame ID equals the set CAN ID value
+ P_des: Position command
+ V_des: Velocity command
+ Kp: Position proportional coefficient
+ Kd: Position differential coefficient
+
+ T_ff: Torgue Setpoint
+Each parameter conforms to the mapping relationship in the previous section, where the ranges of P des, v_ des, and t_ff
+can be set by the debugging assistant. The range of Kp is [0, 500], Kd , and the range of [0, 5] is [0,5],
+
+A standard CAN data frame only has 8 bytes. The MIT control command format combines five parameters—Position,
+Velocity, KP. Kd. Torque—bit-wise into 8 bytes. Specifically: Position occupies 2 bytes (16 bits), Velocity occupies 12 bits,
+Kp occupies 12 bits, and Kd occupies 12 bits.
+
+
+  * Control frame in position/velocity mode
+
+   Lîï":;l                     D|0]         D[1]                 D                D3]                DlY|          Dj5]               D[6]              D[7]
+  0100 +1D                                            b des                                                               V_des
+
+
+The frame ID is the set CAN ID value plus an offset of 0 x 100
+P_des: Position command, float type, low byte first, high byte last.
+V_des: Velocity command, float type, low byte first, high byte last.
+The CAN ID for sending commands here is 0x100+ ID, The speed setting is the maximum speed limited during motor
+operation.
+ For example:
+To set the motor with CANID 5 to reach a position of 180 degrees (3.14159 rad) at a maximum speed not exceeding
+10rad/s , the command is as follows:
+
+     Frame ID                  D|0]         DI1|                 D2               D3|                D[4           D|5]               DI6]              DI7]
+      0x105                    OxCF         oxoF                 0x49             0x40               0x00          0x00               0x20              ox42
+
+
+
+ Control frame in speed mode
+
+            Control Message                    DÎO]                   [           D1]                |       DD]                               D3]
+            0 x 200 + 1D                                                          v_des
+
+
+
+The frame ID is the set CAN ID value plus an offset of 0 x 200
+V_des: Velocity command, float type, low byte first, hiŷh byte last.
+The CAN ID for sending commands hereis Ox200 + ID ,
+ For example:
+To set the motor with CANID 3             to rotate at a speed of 60rpm (6.283rad/s) , the command is as follows:
+
+               Frame ID                        N[0                                D1                         ]                                 D]
+                0x203                          0x56                               OXOE.                     0xCo                               0x40
+ Instructions
+'The motor has been calibrated and set at the factory and the settings are stored in the motor. Unless there is an abnormal
+situation, it can be used directly without further adjustment
+
+New calibration and adjustment. The following provides the calibration and adjustment process, which can normally be
+skipped.
+
+ XX Motor Calibration
+'The main purpose of calibration is to correct sensor installation errors and sensor orientation. During the process, the
+motor will rotate in a certain direction. Please ensure that the motor can rotate freely, preferably under no-load conditions,
+otherwise calibration may fail.
+
+You can use the Damiao Debugging Assistant to calibrate the motor. Calibration uses serial communication, and any serial
+tool that supports a baud rate of 921600 can be used. Taking USB to CAN as an example for calibration instructions:
+
+1. Use the three-phase wires and sensor wires to connect the motor and driver, ensuring a firm and secure connection
+without looseness.
+2. Connect the driver and the USB to CAN adapter with a 3-pin serial cable, ensuring a secure and stable connection.
+3. Connect the USB to CAN adapter to the PC and open the debugging assistant software.
+ 4. Use the following parameters to configure and open the serial port.
+WR RE
+ 208:   |         |
+
+        —
+
+
+
+
+                <
+ WE:    92600   v
+ SR(?   e        |
+
+
+                <
+BJ:     None    v
+Bt      one     5
+       %3
+
+                ê ŵt
+6. Power the motor with 24 V (the calibration process current is about 1 A, please use a power supply with 1 A or more).
+7. Click "Calibrate”, and the motor will rotate freely. The entire process takes about 2 seconds.
+8. After calibration is complete, the driver will send a message to the serial port, which will cause the host computer to
+prompt "Data transmission error". This can be ignored.
+
+
+                          BD    WWN B    W
+
+
+
+
+                One
+  OREE kim0
+
+
+
+ na
+      w,        CEUD
+  Hirmware MV
+
+  SEHE CR                                                  —
+ By
+
+
+
+
+      () izt
+
+       oL
+
+       o YNu
+                                                                          sl
+      Versioa: V1.7.0.0   R                                                o%
+ &_     annm              &    ow    @          o          T ow     (@          os      Bl   a0       WW   o          e
+
+
+9. Return to the serial port interface, and you can see the driver printing the current calibration information to the serial
+port. At this point, the calibration is complete.
+  - Debugging Assistant
+  Communication Settings                 Serial Port Parameter Settings Calibration Debugging
+ Serial Port: COM. 9 COM. 9
+                                         Mechanical offset: 0.0000 Output
+                                         Position: 0.0000 CAN ID: 0x001
+
+                                         Motor Info: Rs — 102.0000 mo
+  Stop Bit: 1One                         Ls — 500.0000H    f — 0.0022 b
+                                         V_BUS= 25.7906
+  Read Version                           Control Mode: 1: MIT Mode
+                                         Commands: m - Motor Mode z - Set Zero
+ Upgrade Progress: 2 I 0%                Position esc - Exit to Menu.
+
+ Calibration Calibration Motor Encoder   Commands: m - Motor Mode z - Set Zero
+                                         Position
+                                          1.1658, Order:
+ Motor Mode Enable Mode Return to        n
+ Menu
+
+
+
+
+  Version: V1.7.0.0.
+  Data Preservation Qingkong Data        T o bps (d)                                Sent: 0     Sky Count
+
+
+ Parameter Calibration
+After calibration, parameter identification can be performed to identify important parameters such as the motor's phase
+resistance, phase inductance, and magnetic flux linkage.
+Please ensure the motor is unloaded and securely fixed before proceeding with parameter calibration.
+Click the "Parameter Settings" tab, then click the "Parameter Calibration" button, and the drive will enter the identification
+step. During this period, the motor will first vibrate at a low freguency, then accelerate to a certain speed and rotate at a
+constant speed, and finally rotate forward and backward. The above are correct identification phenomena. If abnormal
+situations occur, please check whether the motor has been calibrated and whether the output shaft rotation is normal.
+     awwe                         M           mE W
+      &08:       m          E     w                                        e
+      w0 |
+      m  g
+      m E                         “““                                         a               aa           _]            am E_]
+      Wit — os              v     REO            00028041                  REM:                g:          m_]           mm        [                      -
+     —                      N     Wa             W                         c                   i          T                                ]
+     —                            WRu            aa ]                      Master m 00|        o Timwowts 0 R                      fos    |
+     CEED CES                     v
+     mann                         e                  HA                      |u |mess |mum|mw| mow|snnewn o oo e
+     Piraars V.                   m                  [z           ]          RURT             o)            oo       |     o        |            o)
+     b                            mom:               o                       0x200*1D                                    vm
+     GD GEH — aua                                    i                     mesmano, RoW FD aFeARARSS
+     HW
+                                                                           uu arn, HRANAO   vn anennamu
+                    9*            m                  B_           ]           m
+                                                                              —: —        R       O Y'
+                                                                                              RERWOEWN DYNAE. BEC
+     W                             =                                          ea —u       —
+                      O
+                                  —                                    i
+                                                                              s             uRH ERRHIGHRTOUD  *
+                                                                                                           ESODN RWARAD GEA, HR
+     -                              o                     U                                          —
+                   UN
+                                         :   3: EW        v                                                                   1
+     s                            H                           |                             Vdes .o              p            iaref
+                                                                                                                                  .
+                                  w10                                                                Î
+         -                        WD         —
+                                             [059%                                                   |d8n
+         __                       -                                                                                           ìdref
+                                                                                                                              .
+         __                       -
+                                  LT Pp
+                                      ']
+ [       Version: V1.7.00
+
+ €       on           BHSh o                     ®                ow            Tow          @             os            W 46M            WES         o   PYh
+
+ After the identification is complete, the identification results will be automatically uploaded:
+     Motor Parameters.
+                                                                                                                         Parameter Calibration
+  Phase Resistance (R):                                                                   182.5193 mR
+  Phase Inductance (L):                                                                   5728119 uH
+ Magnetic Flux ( X ):                                                                     0.002268364 wb
+  Viscous friction coefficient:                                                           4.7RD932E — 05
+     Moment of inertia:                                                                   17697E — 0Fi kg « w2
+
+
+[Note] The above parameters, except for the viscous friction coefficient, cannot be negative. If negative values appear,
+please confirm the motor status before proceeding with calibration.
+
+
+     *Debugging Steps
+Under normal circumstances, the motor does not reguire calibration or standardization operations. Debugging can be
+performed according to the following steps.
+
+
+     1. Connect the motor and driver
+'The motor and driver reguire a 4-pin sensor cable and a 3-phase power cable connection. If the communication cable
+connection is loose or not connected, it will affect the normal use of the motor. When the driver is powered on, it will print a
+read timeout, communication error, and the red light will flash.
+    —                                                                                                          -    o
+    WE                             B0     eOhWŵn tê       Wi
+     mne:       oo         v       Read motor timeout!
+                                   Read motor timeout!
+     WW          EDDGIAU |         lNoxder srrar,plense culibrats ths menser firsilyl
+     PHE:        s     v|          |Read notor timeout!
+                                   Read motor timeout!
+‘ R              RS            |   resi notor timecut!
+     BB          o         o       |Resd moter timeout!
+| GWNED @onny vt
+              Debug o
+                    Info: mu n
+                                                imeout!
+
+
+
+    prerey                         Firmware Version: 6616
+                                   Sub Wersion: 009
+    D CES n .5
+                                                      2188.0811
+    D                                                 2075.7532
+     ow CEID                                          Ma
+                                    Position Sensor Electrical Offset:    0.0000
+    Firmears   WV,                  Mechanical Offset:   0.0000
+W Bootlosder REV,                   Output Position: 0.0000
+W                                   CAN ID:     0x001
+
+|
+    ”1 | CÂN
+         oBaud:v 1.00Mbps
+                   oo
+    Ao                os
+                                    Motor Info:
+                                    Rs_> 162.0000 aO
+    u                               Ls = 500.0000 p
+                                   V_BUS=23. 7731
+|                    RNO
+|                                   Control Mode :
+| anaz                                   G
+                                        eition-speed cascads Mode
+                                        eed Node —
+
+
+
+
+ [ Version V700
+l. U a                             —                  @             o              Tom   @   *   L   * 0           au
+
+    2. Connect the drive communication cable and power cable
+'The drive can use a 3-pin serial cable for parameter reading and writing, and a 2-pin CAN cable to control motor operation.
+The CAN cable can also be used for parameter reading and writing, as detailed in the "CAN Configuration Commands"
+section below.
+
+Use the serial cable and CAN cable to connect the drive and the USB to CAN module. Ensure the connection is secure and
+not loose. Pay attention to the CAN cable wiring seguence: ensure that CAN_H on the USB to CAN module is connected to
+CAN_H on the drive, and CAN_L is connected to CAN_L on the drive. After verifying the connections, power on the drive.
+Under normal circumstances, the following message will be printed on the serial interface:
+ g wa                                                                                                           —
+  aa                           B0 BBŴR B WW
+  mne                    v     [DEOT Noter priver—va.0                                                                     fs
+                         w     |Debug Info:
+  —                            Firmware Yersion: 6610
+  GH g                   vl    |Sub Version: 009
+         y                     Imar: 20.522388
+   wM         E                 LU Offset: — 2189, 1460
+   dH:        ow         Z      IV Offset           2075.9751
+                                I.W Offset:         2036. 3361
+ (OB              pxis               ion Sensor Electrical Offset: 11088
+                                                         0.0000
+  m                             Output Position: 0.0000
+ CESD CES                       n: 00
+                                CAN ID:         0x001
+
+                                CAN Baud: 1.00Mbpe
+  L
+  =D o :                      | Re = 182.6864 a0
+  —                             Ls = 57.2473 p
+  ostleader EY,                 WE 0,00 (W
+                               V_BUS=23. 7738
+                                Control Mode :
+ HA
+  a
+                   w           1:RIT Mode
+                               Zipositiarspeed cascads Mode
+  e                              _
+                               3:speed Mode (—
+
+
+
+
+     RE | Comands:
+          m Moter Mode
+  it      2 — Set Zero Porition
+   -      esc — Exit to Neon
+
+
+
+
+      Version: VLT.0.0
+ © ot                         & ow                   @            o        Tow   @   *   |h: 95     Y    0        ah
+
+This includes information such as firmware version, three-phase current offset, motor angle, drive ID configuration, baud
+rate, and power supply voltage.
+
+ 3. Serial Port Read/Write Parameters
+Switch to the parameter settings interface, click the "Read" button, and the driver will upload the currently configured
+driver and motor parameters.
+  7 WET                                                                                                                   -    a   x
+
+
+  a                    B0 PRWR mE WR
+  w — —                 N                              U
+  m: Eido
+  W       Z                              _
+       —                  RD          00ER
+                                         'h
+  W” [maeY                n           Ma                Ww     [     ] AH:           e
+   B          (o   v      "YM                           Wt     oz] E:                m_]           mm:
+ OWRD) gxionn             E          futha i3t          S      TI                                  ma
+  F                      WR           LIS               w B0 ] oatiees [                   )       HE
+  CEED CES              :e
+                          G              E               mwax]| om | ou | om ] om                  om    |p ] oe | om
+  —                                                       ST | Mbgan<ss | OS194) | POSD9) | vEu | VORI | 170 | TS | TRu
+  cwero CED                   i          —
+  v RNW                   ma             iz       ]       R           m       _]      ou       |    eu         |    DD)
+  Beotloadar EY               o          g        ]      0x0051D                                   y
+  RHRY                    BR             0 ]             TF
+                                                         [y
+  AR w                    RE             —               —a
+                                                         —                         LMOS REAE NO OEA,A
+  &                       ;
+                        mwwm                             mua
+                                                         —u eAR                    RRENANANDPTNAE.
+                                                                                                AŵC
+                  »                                    ?                           yyy            H CYW YFF FHWFYY NF H
+                          |   êm              U                              ER ORN, SRR
+                                                                                       8.
+                  mu
+  gu                                                                Vdg@{ igref _,
+
+      —                                                                      |d8n
+      G                                                                                                  ref
+ [” Verston WLYO0
+ € gEnE acnm           & ow          @            a*       Tow       @               w             RM a            A o        gm
+
+Please check whether the relevant parameters meet the reguirements. If modifications are needed, enter the corresponding
+data in the respective fields and then click the "Write Parameters" button.
+
+ Note:
+ (1) Do not modify the pole pair count and reduction ratio parameters.
+(2) After clicking "Write Parameters", the driver will automatically soft reboot, without the need for an external power cycle.
+(3) The "Stash" button is only effective for controller parameters and will be lost after power-off.
+
+ 4. Debugging
+After correctly performing the previous steps, you can proceed with motor operation debugging. The debugging interface
+uses CAN communication, so please ensure the CAN cable is correctly connected before proceeding. The motor will rotate
+after enabling, so it is necessary to secure the motor in this step to prevent accidents.
+
+ Click the "Debug" tab to enter the debugging interface.
+ awwee                    m           PNŴR f   WM —
+                                                                          Position: 0. 604066674.            cAN ID.
+     m                                                                                                                           —
+                                                                                                             Muster ID: [ 0200 | RM
+                                                                                                             Slwe Tp [GOi]          WE
+                                                                                                             i
+                                                                                                                 WR      GEG        AE
+                                                                                                             CAN ŴŴ
+                                                                                                                 1009          hp ŴN
+
+                              o                          BIE              Ysloeity: 0. 04084005 rad/s        m          (B NO aur
+                                                                                                             Roen
+                                                                                                                 wa       o]     rŵs
+  Boetìeader
+          REV
+  GEMa          ORWRRR            e
+
+ S
+
+ L2
+  —«                          A                          7=               —
+                 NOE
+
+ R
+       A st
+
+       G ames
+       <e
+      Version: V1.7.0.0
+ L                 —      b       o        @     os       Tom      @             n           WW     r   WE   o                 au
+
+Click "Send". After successful communication, the interface will display the motor status curve.
+Select the corresponding control mode tab. Taking speed mode as an example, enter the speed 20rad/s , After clicking
+"Update", the CAN data frame will automatically update the data. At this point, the data will be sent to the driver. After
+clicking "Enable", the motor will rotate at a speed of 20rad/s , and the waveform on the interface will scroll, indicating that
+debugging is complete.
+                                   B0       EHWm E    WR
+                                                                                        Position: 2932693 rod                            AE ID
+                                                                                                                                         Master ID:       [0x00 | m
+                                                                                                                                         Slwe ID          [Ox01 | Ŵe
+
+                                                                                                                                         aa
+                                                                                                                                         [BE] o)                (2K
+                                                                                                                                         cAN WR
+                                                                                                                                             1000«        ks    R
+
+                                                                                                                                                @ -]
+                                                                        WI              Velucity: 19.97658 rad/s                         mT     EN ER arm
+                                                                                                                                         Ben
+                                                                                                                                             _E [ 20 | r
+  Firmeere RY,
+
+  WEAu RD                               m
+ FHO               os
+
+  *                                 018
+  e                e _J                                                  sB             —
+                 R ER
+  R
+       (G) st
+
+
+
+
+      Version: V1.7.0.0
+ G                                 —                                       Tow   @             o           H8 om                     L   0
+
+
+ CAN Configuration Commands
+Motor parameters can be configured not only via serial port using a host computer but also via the CAN bus. In addition to
+basic parameter configuration, mode changes and baud rate modifications have been added.
+
+
+ 1. Read Parameters
+   Message ID             Attributes.        D[0]          D[1]        D[2       D[3]              D[]       |         D[5]          |   D6]                   D[7]
+   0 < TFF                  STD             CANID L    CANID H         0 %33     RID                               xx (don't care)
+
+
+ RID is the register addre:                    defined in Section 6.
+ Upon successful reading, the data from that register will be returned, with the frame format as follows:
+
+   MesagelD | Atributes                      o]            D]          ED        ]                 DT        ]         DW            ]   pu                    7]
+    MST_ID                  STD             CANID_L    CANID_H         Dx33      RID                                    Data
+
+
+
+
+The data is either floating-point or unsigned integer, occupying 32 bits (4 bytes) in total, with the lowest byte being D4 and
+the highest being D7. The same applies below.
+
+
+ 2. Write Parameters
+   MessagelD | — Attributes                  D(0]          Dl]         D2        D3]               D         ]         D8            |   bu           [        DW
+      OX7FF                 STD.            CANID I    CANID_H         OX55,     RID                                             Data
+
+
+With the RID as above, after writing the data, the driver will perform data range validation. If it is within the specified
+range, the write will be successful, the driver will immediately load the corresponding parameters, and return the written
+data. The frame format is the same as that sent:
+
+   MessageID | _ Attributes                  D[]           D[1]        DZ        D3]               D0        |         DE            ]   D9                    D|T]
+    MST_ID                  STD             CANID_L    CANID_H         ) x 33    RID                                    Data
+If out of range, the write fails, and the driver returns the original register data.
+
+Writing register data takes effect immediately but cannot be stored; it will be lost after power-off. You need to send a
+command to store parameters to write all modified parameters to the chip.
+
+ 3. Storing Parameters
+         Message ID           Attributes              D|0]                  D1J                 D[2]                D3]
+          0x7FF                 STD                 CANID_L               CANID_H               OXAA                 XX
+
+
+
+
+ After successful writing, the return format is:
+
+                              Attributes              D[o]                  D)                   D[2]                D[3]
+                                STD.                CANID_L               CANID_H               OXAA.                 o1
+
+
+ Note:
+ (1) Storing parameters only takes effect in disabled mode.
+ (2) All parameters will be saved at once when storing parameters.
+(3) This operation writes parameters to the on-chip flash, with a maximum operation time of 30 ms each time. Please
+ensure sufficient time is allocated.
+(4) The flash memory can be erased and written approximately 10,000 times. Please do not freguently send the "store
+parameters" command.
+
+
+ 4. Mode Switching
+ Supports switching between multiple modes. The currently supported control modes are as follows:
+
+                              Encoding                                                          Mode
+                                  1                                                             MIT
+                                  2                                                        Position Velocity
+                                  3                                                            Velocity
+
+
+By modifying the value of the mode register (0x0A), the mode can be changed. When switching modes, the motor first
+clears the command values, including position, velocity, and the torgue feedforward, KP, and KD values in MIT mode.
+
+When switching from one mode to position control mode, to prevent impact, it is recommended to read the precise position
+first before considering switching, and to switch when the motor speed is zero if possible.
+
+After the mode is modified, it will not be saved in the flash and will be lost after power-off. After repowering, the control
+mode will be set to the mode previously saved in the flash.
+
+
+ 5. Baud Rate Modification
+By writing specific data to the baud rate register (address 0 x 23 ), the current CAN communication baud rate can be
+modified. The driver supports specific baud rate modification, and the currently supported baud rates are as follows:
+
+                              Encoding                                                        Baud Rate
+                                 o                                                             125 K
+                                 H                                                             200 K
+                                 2                                                             250K
+                                 3                                                             500 K
+                                 4                                                              1M
+
+
+
+                                  6
+                                  7
+                                  8
+                                  9
+
+
+After successfully modifying the baud rate, the driver will first feedback data at the original baud rate, and then
+communicate at the new baud rate. After power-on, the motor first determines the stored baud rate. If it is greater than 5
+Mbps, it automatically defaults to 1 Mbps. For baud rates greater than 1 Mbps (not including 1 Mbps), it will automatically
+switch to CAN FD function; if the baud rate is less than or egual to 1 Mbps, it automatically switches to CAN 2.0 B. Motors
+set to CAN FD can still receive CAN 2.0B data frames, but when sending feedback frames, CAN FD is used, so the upper-
+layer controller will not receive feedback data, and the driver will continuously report errors. If a CAN 2.0 OB controller
+sets the wrong ID, it can still change the baud rate back by using the command to modify the baud rate.
+6. Register Address
+ Address (HEX)     Address (DEC)    Variable    Description              Read/Write       Range             Type
+ox00              o                    ,
+                                    UV_Value    'Under-voltage
+                                               protection valne         RW                (10.0, fmax]     float
+Ox01              T                 KT_Value    'Torgue Coefficient _ | RW                [0.0, fmax]      float
+oxo2N             '2                oT_Value    Over-temperature
+                                               protection value         RW                [80.0, '200)     float
+003               3                 OC_Value   Overcurrent
+                                               protection value         RW                (0.0,1.0)        float
+OX04.             4                ACC          Acceleration            RW                (0.0, fmax)      float
+005               5                DEC          Deceleration            RW                [-fmax, 0.0)     float
+TYUu              6                 MAX_SPD     Maximum Speed           RW                (0.0, fmax]      float
+0> 07             7                 MST_ID      Feedback ID             RW                [0, ox7FF]       uintgo
+0xOA              8                 ESC_ID      Receive ID              RW                10, 0x7FF]       uintg2
+0> 09             9                TIMEOUT      Timeout alarm time_|    RW                [0, 2^32-1]      uinta2
+0x0A              10               CTRL_MODE    Control Mode            RW                [0, 4]           uintg2.
+ox0B              M                 '
+                                   Damp        Motor Viscosity
+                                               AN                       Ro                /                   '
+                                                                                                           float
+oxoC              12               Inertia      Motor Rotation
+                                               Inertia                  Ro                /                float
+0> 0D             13                hw_yer     Reserved                 Ro                /                uintao
+Ox0E              4                 sw_yer     NSoftware Version        Ro                /                uintg2
+0> 0F             15               SN           Reserved                Ro                /                uintae
+010               16               NPP.         Motor Pole Pairs        Ro                /                uintae
+0x11              7                Rs           Motor phase
+                                               resistance               Ro                /                float
+0x12              18               Ls          _inductance
+                                                 Motor phase            Ro                /                float
+0> 13             19               Flux         Motor Flux Value _ | Ro                   /                float
+0x14              20               Gr          Ratto Reduction
+                                                Gear                 Ro                   /                float
+0x15              m                PMAX        K‘;‘l"‘g‘;‘“" Mapping — | gy               (0.0, fmax]      float
+016               2                VMAX         Speed mapping
+                                               range                    RW                (0.0, fmax]      float
+0x17              23               TMAX         'Torgue Mapping
+                                               Range                    RW                (0.0, fmax]      float
+0x18              524              1_BW        eCurrent Loop n         | RW               [100.0, 1.0e4]   float
+0x19               25              KP_ASR       Speed Loop Kp            RW               [o.0, fmax]      float
+0 1A               26              KI_ASR       Speed Loop Ki            RW               [0.0, fmax]      float
+
+
+0x1B              27                KP_APR      PositionLoopKp _ | RW.                 [o.0, fmax]         float
+oxC               28                KI_APR      Position loop Ki   RW                  [o.0, fmax]         float
+oxD               29                  ;
+                                    oV_Value   Overvoltage
+                                               P le                RW;                TBD                  float
+oxiE              '
+                  30               GREF         Gear Torgue
+                                               Effidency           RW                     (0.0,1.0]        float
+  "
+0x1F              31               Deta'       Speed Loop
+                                               Do      coeficent | RWU                    [1.0, 30.0]         '
+                                                                                                           float
+ ”                                   ; W       Speed Loop Filter
+020               32                V_BW       R                   RW.                           "
+                                                                                          (0.0,500.0)      float
+                                                Current loop
+021               33                1_a        enhancement              RW                [100.0, 1.0e4]   float
+                                               coefficient
+                                                Speed loop
+022               34                Va         enhancement              RW                (0.0, 1.0e4]     float
+                                               coefficient
+0x 23             35               can _br      CAN Baud Rate Code | RW.                  [0,4]            uint32.
+024               36                sub_ver     Sub-version number_|    Ro                /                uintae
+032               50                u_off       u-phase offset          Ro                /                float
+0x 33             51                y_off       v-phase offset          Ro                /                float
+0x34              52               ki           Compensation
+                                               Factor 1                 Ro                /                float
+   '
+0% 35             r
+                  53               ka2          Compensation
+                                               Factors                  Ro                /                float
+0> 36             54                m_off       Angle Offset            Ro            1                    float
+037               55               dir          Direction               Ro            H                    float
+  "
+0 50              80                pm          Motor current
+                                               position                 Ro                /                float
+0% 51             81               xout         Output shaft position | Ro                /                float
+
+
+
+RW: Read/Write.
+RO: Read Only.
+ *Firmware Upgrade
+
+When new features are added to the firmware, or an upgraded version is released to fix bugs, users can perform an upgrade
+via the serial port to resolve issues and use new features. Before use, connect to the serial port, then click "Firmware
+Selection", select the corresponding firmware, confirm, and then click the firmware upgrade button. Wait for the upgrade
+progress bar to complete, or observe the serial port interface to see if the upgrade is finished.
+
+    G      |          v               Î^   a                |                    Be                   ]          *
+    BT     Mene       v              1     _) APP_DM3520_6616_01.bin             2024/11/7   9:16     BIN 324         59KB
+    <                 <              I-      GM62.Sen_2004.bin         NK'M                           BIN it          19 XB
+
+ Ce pxmen                            i
+
+ SO
+ CEED CHZD                           .                                                              EEPHERAIES
+
+ d
+ =s
+ —
+ gentaernt”,
+ --\                                               ZAE(N): |APP DM3520 6616 01.bin                               v] [binszee                      v
+
+ samn W | > € REEATHR                                                                                     ?/ o | [ 5N
+ L 3
+                  e                  MIEEE:                                                         REHH, TEB2ENEEHER
+               REO
+
+
+                                                        \captionsetup{labelformat=empty}
+               Figure 1: Note: The firmware name must match the motor. Ensure you do not select the wrong one.
+
+
+ Characteristic Curve
+ Test Environment: Room temperature 25°C , laboratory environment.
+
+                                                                                                                       350         225       70
+                14
+    25.0                                                                                                                           _
+                           390                                                                                        | 300                  65
+                B                                                                                                                  175
+    25                                                                                                                                       60
+                10                                                                                                     2           Lo
+                           380
+=                     E                                                                                                                  &
+2          z          E                                                                                               lxog         f1258     |
+ 4240      3 8| 8                                                                                                             2          z        £
+m          2
+           =
+                      9a                                                                                                       &         2        £
+                                                                                                                                   100       50
+                  ”   “ 370                                                                                           F 150
+    235                                                                                                                            m         a
+                  4                                                                                                    100
+                                                                                                                                   50
+                           360                                                                                                               a
+    230           5                                                                                                    50          25
+                                                                                                                                             35
+                                 0             1                2            3               4            5       6
+                                                                          Tor(N.m)
+Characteristic Parameters
+Please use the motor appropriately based on the following parameters.
+
+                                         Rated Voltage                                24 V (Driver supports 15 ~ 52 V power supply)
+                                         Rated Phase Current (Power Supply Current)    9.2A (8.6A)
+                                         Peak Phase Current (Power Supply Current)     20.5A (16.14)
+Motor Parameters                         Rated Torgue                                 3.5 Nm
+                                         Peak Torque                                   7.8 Nm
+                                         Rated Speed                                  395 rpm.
+                                         No-load Max Speed                            435 pm.
+                                         Reduction Ratio                               3591/187 (1:19.2)
+Motor Characteristic Values              Number
+                                         Phase   of Pole Pairs
+                                               Inductance                             -55uH
+                                         Phase Resistance                              020
+                                         Outer Diameter                                Motor 42 mm
+Structure and Weight                     Height                                        Motor 91.5 mm.
+                                         Motor Weight                                  Approx. 396 &
+ Encoder                                 Encoder Type                                  Incremental Encoder
+                                         Control Interface                            CAN
+Communication
+                                         Parameter Tuning Interface                    UART@9216005ps.
+
+
+                                                                                       MIT Mode
+                                         Control Mode                                  Speed Mode
+                                                                                       Pos ion Mode,
+                                                                                      Driver over-temperature protection, protection
+                                                                                      temperature: 120°C , the over-temperature motor will
+                                                                                      exit "enable mode"
+                                                                                      'Motor over-temperature protection, set according to
+                                                                                      usage reguirements, recommended not to exceed
+                                                                                      100PC,, the over-temperature motor will exit "enable
+                                                                                      mode”
+                                                                                      Motor overvoltagp protection, set according to usago
+Control and Protection                                                                reguìrements, it is recommended not to exceed 60 V.
+                                         Protection                                   Overvoltage will exit "enable mode”.
+                                                                                      Communication loss protection. If no CAN command is
+                                                                                      received within the set period, the motor will
+                                                                                      automatically exi: "enable mode”
+                                                                                      Molor overcurrent protection, sel according to usage
+                                                                                      requirements, it is recommended not to exceed 20A
+                                                                                      (phase current). Overcurrent will exit "enable mode”.
+                                                                                      Motor undervoltege protection: If the power supply
+                                                                                      voltage is lower than the set value, it will exit "enable
+                                                                                      mode”. The power supply voltage should not be lower
+                                                                                      than 15 V.
+
