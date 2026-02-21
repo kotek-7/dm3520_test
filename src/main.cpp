@@ -46,6 +46,13 @@ bool send_can_standard_8bytes(uint16_t id, const uint8_t data[8]) {
     return twai_transmit(&tx, pdMS_TO_TICKS(10)) == ESP_OK;
 }
 
+bool send_special_motor_command(uint8_t command) {
+    uint8_t data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, command};
+    const bool ok = send_can_standard_8bytes(MOTOR_CAN_ID, data);
+    Serial.printf("[DM-S3519] special cmd=0x%02X id=0x%03X (%s)\n", command, MOTOR_CAN_ID, ok ? "OK" : "FAIL");
+    return ok;
+}
+
 bool send_can_standard_4bytes(uint16_t id, const uint8_t data[4]) {
     twai_message_t tx{};
     tx.identifier = id;
@@ -89,7 +96,15 @@ void poll_feedback() {
     }
     if (rx.identifier == FEEDBACK_ID_DEFAULT && rx.data_length_code >= 1) {
         const uint8_t d0 = rx.data[0];
-        Serial.printf("[DM-S3519] feedback id=0x%03X d0=0x%02X\n", rx.identifier, d0);
+        const uint8_t id_low = d0 & 0x0F;
+        const uint8_t err_high = (d0 >> 4) & 0x0F;
+        Serial.printf(
+            "[DM-S3519] feedback id=0x%03X d0=0x%02X (id_low=%u err_high=%u)\n",
+            rx.identifier,
+            d0,
+            id_low,
+            err_high
+        );
     }
 }
 
@@ -168,6 +183,8 @@ void setup() {
 
     delay(200);
     write_ctrl_mode_velocity();
+    delay(50);
+    send_special_motor_command(0xFC); // enable
     phase_started_at_ms = millis();
 }
 
